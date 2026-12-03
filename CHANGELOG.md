@@ -2,7 +2,27 @@
 
 Notable changes, newest first.
 
-## Unreleased
+## 0.13.0 (2026-12-03)
+
+Stock photos in image fields: the schema says which providers editors
+may use and where a photo's credit goes.
+
+### New
+
+- **`stock:` in config.yml** (`schema.Config.Stock`): `providers`, the stock photo libraries editors may use in the picker's order, and `licenses`, an optional filter. Ids are declared once: `schema.StockProvider` (`pexels`, `pixabay`, `unsplash`, `openverse`, `wikimedia`, `schema.StockProviders()`) and `schema.StockLicense` (`pexels`, `pixabay`, `unsplash`, `cc0`, `pdm`, `schema.StockLicenses()`). Unknown or repeated ids are dropped by the parser and reported by the validator.
+- **Image knobs `stock` and `credit`** (`Field.Stock`, `Field.Credit`): `stock: false` keeps a field from offering stock photos (`Field.StockOff`, `Config.StockProvidersFor`); `credit: <key>` names the sibling a photo's credit is written into.
+- **`role: credit`** on a text, paragraph or rich text field: the credit of the one image in its fields list (`schema.RoleCredit`; `schema.Roles()` lists it after `alt`). `resolve.CreditOf` answers an image's credit field, `Field.CreditFormat` how a credit is written into it (`text`, `markdown`, `html`), and `resolve.ImageAlt` gains `Credit`, `CreditFormat` and `NoStock`.
+- **Rule `schema.invalid_stock`** (error) with the causes `stock_not_mapping`, `stock_not_list`, `stock_key_unknown`, `unknown_provider`, `duplicate_provider`, `invalid_license`, `duplicate_license`, `not_boolean`, `stock_not_on_image`, `credit_not_on_image`, `invalid_credit`, `credit_role_twice`, `credit_role_images` and `credit_role_and_knob`. The rule count is 90.
+- **Media sidecars**: `content.Sidecar.Media` (`content.MediaSource`: where a file came from, a stock photo's provider, id, author and licence), `content.MediaSidecarPath` (`.norcube/cms/meta/<file>.yml`, keeping the file's extension), `content.MediaPathForSidecar` and `content.MarshalSidecar`.
+
+### Behaviour changes
+
+- `stock` and `credit` on a field that is not an image are `schema.invalid_stock` (`stock_not_on_image`, `credit_not_on_image`), no longer `schema.unknown_knob`.
+- `links.orphan_sidecar` knows a media file's sidecar: it is an orphan only once its file is gone (`content.ContentPathsForSidecar` lists the media file too).
+- `fact` lists `credit` among the roles a role fact may set (`role_unknown`'s `allowed`).
+- `schema.unknown_role`'s hint lists `credit`.
+
+## 0.12.3 (2026-11-26)
 
 English a terminal prints that read wrong, from the dashboard's Czech
 review. Codes, params and the catalog are unchanged.

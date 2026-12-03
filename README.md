@@ -302,6 +302,7 @@ fields:
 | `canonical`      | The address that should rank instead of this page  | link, text        | Once per collection, outside lists                     |
 | `draft`          | True means the page is not published yet           | boolean, select with `draftWhen` | Once per collection, outside lists      |
 | `alt`            | The alt text of the image next to it               | text, paragraph   | Once per fields list that holds exactly one image      |
+| `credit`         | Where a stock photo's credit for the image next to it is written ([Stock photos](#stock-photos)) | text, paragraph, richtext | Once per fields list that holds exactly one image |
 | `none`           | No role, and never guessed to have one             | any               | Anywhere                                               |
 
 A localized group (see [Languages in one file](#languages-in-one-file))
@@ -313,7 +314,7 @@ language version.
 its name (a `meta.title` that is not the page's search title) says it,
 and the guess stops. It goes on any field, any number of times, and
 takes no `whenEmpty`. `schema.RoleNone`; `schema.RoleValues()` lists the
-seven roles and `none`.
+eight roles and `none`.
 
 **A select for noindex or draft.** A robots select or a workflow state
 says which of its values switch the role on; every entry must be one
@@ -433,7 +434,7 @@ reported as `schema.unknown_knob`. The rules:
 
 | Rule                         | Reported when                                                                                   |
 | ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `schema.unknown_role`        | `role` is not one of the seven or `none` (or not a string).                                     |
+| `schema.unknown_role`        | `role` is not one of the eight or `none` (or not a string).                                     |
 | `schema.role_type_mismatch`  | The field's type cannot hold the role (`shareImage` on text, `noindex` on a multichoice), or a group that is not localized has a page role. |
 | `schema.duplicate_role`      | A second field of the collection or block has the same page role, or a second `role: alt` sits in one fields list. |
 | `schema.misplaced_role`      | A page role inside a list, or `role: alt` in a fields list without an image.                    |
@@ -447,6 +448,96 @@ reported as `schema.unknown_knob`. The rules:
 All of them are errors. A block is checked in its own file and again where
 it is used, so a block whose role is fine alone but lands inside a list
 is reported at the collection.
+
+### Stock photos
+
+An editor filling an image field can pick a free stock photo instead of
+uploading one; the Norcube CMS downloads it on the server and stores it
+in the field's storage. The schema says which providers editors may use
+and where a photo's credit goes. Nothing about a provider's API or
+licence terms is here: this module declares the ids a schema may name
+(`schema.StockProviders()`, `schema.StockLicenses()`), so `nrc cms
+validate` checks a schema offline, and the CMS reads the same lists.
+
+```yaml
+# config.yml
+stock:
+  providers: [pexels, pixabay]   # in the picker's order; absent or [] = no stock photos anywhere
+  licenses: [cc0, pdm]           # optional: only photos under these licences
+```
+
+| Provider    | Id          |
+| ----------- | ----------- |
+| Pexels      | `pexels`    |
+| Pixabay     | `pixabay`   |
+| Unsplash    | `unsplash`  |
+| Openverse   | `openverse` |
+| Wikimedia Commons | `wikimedia` |
+
+Licences: `pexels`, `pixabay`, `unsplash` (each library's own), `cc0`
+(Creative Commons Zero) and `pdm` (the Public Domain Mark). A provider
+the CMS cannot use yet (no adapter, or terms that forbid copying files
+without an agreement) is valid here and simply not offered.
+
+Every image field offers the site's providers unless it says `stock:
+false`; a field cannot add a provider the site does not list. A storage
+that is read-only or does not take raster images (an SVG icon folder)
+offers none, without saying so.
+
+```yaml
+- key: icon
+  type: image
+  storage: icons
+  stock: false            # this field never offers stock photos
+- key: hero
+  type: image
+  alt: hero_alt
+  credit: hero_credit     # where a stock photo's credit is written
+- key: hero_credit
+  type: text              # text, paragraph or richtext
+  label: Photo credit
+```
+
+or the role form, beside the one image of a fields list:
+
+```yaml
+- key: photo_credit
+  type: text
+  label: Photo credit
+  role: credit
+```
+
+The CMS fills the credit field when it imports a photo into the image
+(plain text in a text or paragraph field, with links in rich text,
+`schema.Field.CreditFormat`), and keeps the photo's provider, author and
+licence in the file's sidecar, `.norcube/cms/meta/<file>.yml`
+(`content.MediaSidecarPath`: unlike a page's sidecar it keeps the file's
+extension, `photo.jpg.yml`; `content.Sidecar.Media`). The site's code
+decides how a credit is shown. `resolve.CreditOf` answers which sibling
+holds an image's credit, and `resolve.CollectionRoles` lists it per image
+(`Credit`, `CreditFormat`, `NoStock`).
+
+`schema.invalid_stock` (an error) reports, with its cause:
+
+| Cause | When |
+| ----- | ---- |
+| `stock_not_mapping` | `stock:` is not a mapping |
+| `stock_not_list` | `providers` or `licenses` is not a list |
+| `stock_key_unknown` | `stock:` holds another key |
+| `unknown_provider` | A provider id this module does not declare |
+| `duplicate_provider` | A provider listed twice |
+| `invalid_license` | A licence id this module does not declare |
+| `duplicate_license` | A licence listed twice |
+| `not_boolean` | An image's `stock` is not `true` or `false` |
+| `stock_not_on_image` | `stock` on a field that is not an image |
+| `credit_not_on_image` | `credit` on a field that is not an image |
+| `invalid_credit` | `credit` names no text, paragraph or rich text sibling, or the image itself |
+| `credit_role_twice` | A second `role: credit` in one fields list |
+| `credit_role_images` | `role: credit` in a fields list without exactly one image |
+| `credit_role_and_knob` | `role: credit` beside an image whose `credit:` names another field |
+
+A media sidecar is a sidecar like a page's for `links.orphan_sidecar`:
+it is reported only once its file is gone.
 
 ### Values the site fills in code
 
