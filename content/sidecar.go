@@ -15,7 +15,8 @@ import (
 // `.norcube/cms/meta/src/content/pages/about.yml`.
 const SidecarDir = ".norcube/cms/meta"
 
-// Sidecar is one identity file.
+// Sidecar is one identity file: a page's (Page, Arrays, Translation), or a
+// media file's (Media).
 type Sidecar struct {
 	SchemaVersion int                   `yaml:"schemaVersion"`
 	Page          string                `yaml:"page,omitempty"`
@@ -24,6 +25,79 @@ type Sidecar struct {
 	// Norcube AI, confirmed by one) checked it against its source and
 	// found it current.
 	Translation *TranslationMark `yaml:"translation,omitempty"`
+	// Media, on a media file's sidecar (MediaSidecarPath), records where
+	// the file came from: a stock photo's provider, id, author and
+	// licence. It is the record a takedown or a credit is found from.
+	Media *MediaSource `yaml:"media,omitempty"`
+}
+
+// MediaSource is where a media file came from.
+type MediaSource struct {
+	// Source is how the file entered the repository (MediaSourceStock).
+	Source string `yaml:"source"`
+	// Provider and ID name the photo in its library (schema.StockProvider
+	// values; the id as the provider gives it).
+	Provider string `yaml:"provider"`
+	ID       string `yaml:"id"`
+	// SourceURL is the photo's page at the provider.
+	SourceURL string `yaml:"sourceUrl,omitempty"`
+	Author    string `yaml:"author,omitempty"`
+	AuthorURL string `yaml:"authorUrl,omitempty"`
+	// License is a schema.StockLicense value; LicenseURL its text.
+	License    string `yaml:"license"`
+	LicenseURL string `yaml:"licenseUrl,omitempty"`
+	// ImportedAt is when it was imported (RFC 3339, UTC); ImportedBy the
+	// person's id, never a name or an address.
+	ImportedAt string `yaml:"importedAt,omitempty"`
+	ImportedBy string `yaml:"importedBy,omitempty"`
+	// Original is the photo's size at the provider, before the CMS scaled
+	// it down.
+	Original *MediaSize `yaml:"original,omitempty"`
+}
+
+// MediaSize is an image's size in pixels.
+type MediaSize struct {
+	Width  int `yaml:"width"`
+	Height int `yaml:"height"`
+}
+
+// MediaSourceStock is the Source of a stock photo.
+const MediaSourceStock = "stock"
+
+// MediaSidecarPath returns the sidecar path of a media file. Unlike a
+// page's, it keeps the file's extension (`photo.jpg` has
+// `.norcube/cms/meta/<dir>/photo.jpg.yml`), so a page and a media file of
+// one name never share a sidecar.
+func MediaSidecarPath(filePath string) string {
+	cleaned := strings.Trim(strings.TrimSpace(filePath), "/")
+	if cleaned == "" {
+		return ""
+	}
+	return path.Join(SidecarDir, cleaned+".yml")
+}
+
+// MediaPathForSidecar returns the media file a sidecar would describe:
+// the sidecar's path under SidecarDir without `.yml`, when that keeps an
+// extension. False for a path outside SidecarDir or one without an
+// extension (a page's sidecar).
+func MediaPathForSidecar(sidecarPath string) (string, bool) {
+	rel := strings.TrimPrefix(strings.Trim(sidecarPath, "/"), SidecarDir+"/")
+	if rel == sidecarPath || rel == "" || !strings.HasSuffix(rel, ".yml") {
+		return "", false
+	}
+	base := strings.TrimSuffix(rel, ".yml")
+	if path.Ext(base) == "" {
+		return "", false
+	}
+	return base, true
+}
+
+// MarshalSidecar writes a sidecar as the CMS commits it.
+func MarshalSidecar(s Sidecar) ([]byte, error) {
+	if s.SchemaVersion == 0 {
+		s.SchemaVersion = 1
+	}
+	return yaml.Marshal(s)
 }
 
 // TranslationMark says that a language version was current with its
@@ -73,21 +147,25 @@ func SidecarPath(contentPath string) string {
 	return path.Join(SidecarDir, strings.TrimSuffix(cleaned, ext)+".yml")
 }
 
-// ContentPathsForSidecar returns the content files a sidecar could
-// belong to, one per content extension, since the sidecar drops the
-// extension.
+// ContentPathsForSidecar returns the files a sidecar could belong to: a
+// content file per content extension, since a page's sidecar drops the
+// extension, and the media file when the sidecar keeps one.
 func ContentPathsForSidecar(sidecarPath string) []string {
 	rel := strings.TrimPrefix(strings.Trim(sidecarPath, "/"), SidecarDir+"/")
 	if rel == sidecarPath || rel == "" {
 		return nil
 	}
 	base := strings.TrimSuffix(rel, ".yml")
-	out := make([]string, 0, len(Extensions))
+	out := make([]string, 0, len(Extensions)+1)
 	for _, ext := range Extensions {
 		if ext == ".json" {
 			continue
 		}
 		out = append(out, base+ext)
+	}
+	// A media file's sidecar keeps the file's extension.
+	if media, ok := MediaPathForSidecar(sidecarPath); ok {
+		out = append(out, media)
 	}
 	return out
 }
