@@ -1,0 +1,232 @@
+{
+  "runs": [
+    {
+      "name": "full",
+      "findings": [
+        {
+          "file": ".norcube/cms/collections/notes.yml",
+          "path": "fields.icon",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "invalid_credit",
+          "params": {
+            "field": "Icon"
+          },
+          "message": "image \"Icon\" writes its photo credit to \"\", which is not a text, paragraph or rich text field beside it",
+          "hint": "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.banner.fields.caption",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "credit_role_and_knob",
+          "params": {
+            "field": "Caption",
+            "key": "picture",
+            "other": "by"
+          },
+          "message": "field \"Caption\" has role credit, but image \"picture\" writes its credit to \"by\"",
+          "hint": "Keep one of the two declarations."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.banner.fields.source",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "credit_role_twice",
+          "params": {
+            "field": "Source",
+            "other": "fields.banner.fields.caption"
+          },
+          "message": "field \"Source\" has role credit, which fields.banner.fields.caption already declares in the same list",
+          "hint": "A fields list holds one photo credit: keep the role on one field."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.gallery.fields.first",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "invalid_credit",
+          "params": {
+            "field": "First",
+            "value": "count"
+          },
+          "message": "image \"First\" writes its photo credit to count, which is not a text, paragraph or rich text field beside it",
+          "hint": "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.gallery.fields.line",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "credit_role_images",
+          "params": {
+            "field": "Line",
+            "count": 2
+          },
+          "message": "field \"Line\" has role credit, but its fields list holds 2 images; it needs exactly one",
+          "hint": "With several images, name the credit field on each image with `credit:` instead."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.gallery.fields.second",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "invalid_credit",
+          "params": {
+            "field": "Second",
+            "value": "ghost"
+          },
+          "message": "image \"Second\" writes its photo credit to ghost, which is not a text, paragraph or rich text field beside it",
+          "hint": "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.team.fields.note",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "credit_not_on_image",
+          "params": {
+            "field": "Note",
+            "type": "text"
+          },
+          "message": "field \"Note\" has credit, which only an image field reads (it is a text field)",
+          "hint": "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.team.fields.note",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "stock_not_on_image",
+          "params": {
+            "field": "Note",
+            "type": "text"
+          },
+          "message": "field \"Note\" has stock, which only an image field reads (it is a text field)",
+          "hint": "Remove `stock:` from the field."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.team.fields.photo",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "not_boolean",
+          "params": {
+            "field": "Team photo",
+            "value": "maybe"
+          },
+          "message": "image \"Team photo\" has stock maybe; it is true or false",
+          "hint": "`stock: false` keeps the field from offering stock photos; leave it out to offer the site's providers."
+        },
+        {
+          "file": ".norcube/cms/collections/pages.yml",
+          "path": "fields.team.fields.photo",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "invalid_credit",
+          "params": {
+            "field": "Team photo",
+            "value": "photo"
+          },
+          "message": "image \"Team photo\" writes its photo credit to photo, which is not a text, paragraph or rich text field beside it",
+          "hint": "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.licenses[1]",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "duplicate_license",
+          "params": {
+            "value": "cc0"
+          },
+          "message": "stock.licenses lists cc0 twice",
+          "hint": "Name each licence once."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.licenses[2]",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "invalid_license",
+          "params": {
+            "value": "cc-by",
+            "allowed": [
+              "pexels",
+              "pixabay",
+              "unsplash",
+              "cc0",
+              "pdm"
+            ]
+          },
+          "message": "stock.licenses names cc-by, which is not a licence",
+          "hint": "Licences: pexels, pixabay, unsplash, cc0, pdm."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.provider",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "stock_key_unknown",
+          "params": {
+            "key": "provider"
+          },
+          "message": "stock has provider, which it does not read",
+          "hint": "`stock: { providers: [pexels, pixabay] }` in config.yml lists the stock photo providers editors may use, in the picker's order: pexels, pixabay, unsplash, openverse, wikimedia. `licenses: [cc0, pdm]` narrows the photos to those licences: pexels, pixabay, unsplash, cc0, pdm."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.providers[1]",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "duplicate_provider",
+          "params": {
+            "value": "pexels"
+          },
+          "message": "stock.providers lists pexels twice",
+          "hint": "Name each provider once."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.providers[2]",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "unknown_provider",
+          "params": {
+            "value": "flickr",
+            "allowed": [
+              "pexels",
+              "pixabay",
+              "unsplash",
+              "openverse",
+              "wikimedia"
+            ]
+          },
+          "message": "stock.providers names flickr, which is not a stock photo provider",
+          "hint": "Providers: pexels, pixabay, unsplash, openverse, wikimedia."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.providers[3]",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "unknown_provider",
+          "params": {
+            "value": "7",
+            "allowed": [
+              "pexels",
+              "pixabay",
+              "unsplash",
+              "openverse",
+              "wikimedia"
+            ]
+          },
+          "message": "stock.providers names 7, which is not a stock photo provider",
+          "hint": "Providers: pexels, pixabay, unsplash, openverse, wikimedia."
+        }
+      ]
+    }
+  ]
+}

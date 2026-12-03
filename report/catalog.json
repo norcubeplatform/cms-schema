@@ -1042,6 +1042,129 @@
       ]
     },
     {
+      "rule": "schema.invalid_stock",
+      "cause": "stock_not_mapping",
+      "severity": "error",
+      "params": [
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "stock_not_list",
+      "severity": "error",
+      "params": [
+        "key",
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "stock_key_unknown",
+      "severity": "error",
+      "params": [
+        "key"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "unknown_provider",
+      "severity": "error",
+      "params": [
+        "value",
+        "allowed"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "duplicate_provider",
+      "severity": "error",
+      "params": [
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "invalid_license",
+      "severity": "error",
+      "params": [
+        "value",
+        "allowed"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "duplicate_license",
+      "severity": "error",
+      "params": [
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "not_boolean",
+      "severity": "error",
+      "params": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "stock_not_on_image",
+      "severity": "error",
+      "params": [
+        "field",
+        "type"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "credit_not_on_image",
+      "severity": "error",
+      "params": [
+        "field",
+        "type"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "invalid_credit",
+      "severity": "error",
+      "params": [
+        "field",
+        "value"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "credit_role_twice",
+      "severity": "error",
+      "params": [
+        "field",
+        "other"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "credit_role_images",
+      "severity": "error",
+      "params": [
+        "field",
+        "count"
+      ]
+    },
+    {
+      "rule": "schema.invalid_stock",
+      "cause": "credit_role_and_knob",
+      "severity": "error",
+      "params": [
+        "field",
+        "key",
+        "other"
+      ]
+    },
+    {
       "rule": "schema.invalid_when_empty",
       "cause": "unknown_value",
       "severity": "error",

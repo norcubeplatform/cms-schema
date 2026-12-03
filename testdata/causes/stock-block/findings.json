@@ -1,0 +1,21 @@
+{
+  "runs": [
+    {
+      "name": "full",
+      "findings": [
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "stock_not_mapping",
+          "params": {
+            "value": "[pexels]"
+          },
+          "message": "stock is [pexels]; it is a mapping of providers and licenses",
+          "hint": "`stock: { providers: [pexels, pixabay] }` in config.yml lists the stock photo providers editors may use, in the picker's order: pexels, pixabay, unsplash, openverse, wikimedia. `licenses: [cc0, pdm]` narrows the photos to those licences: pexels, pixabay, unsplash, cc0, pdm."
+        }
+      ]
+    }
+  ]
+}

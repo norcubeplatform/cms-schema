@@ -438,10 +438,11 @@
         "canonical",
         "draft",
         "alt",
+        "credit",
         "none"
       ]
     },
-    "error": "invalid fact: role \"bogus\" is not one of seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, none"
+    "error": "invalid fact: role \"bogus\" is not one of seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, credit, none"
   },
   "check/separator": {
     "kind": "invalid_fact",

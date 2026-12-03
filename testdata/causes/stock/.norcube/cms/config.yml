@@ -1,0 +1,10 @@
+pagesDir: src/content/pages
+storages:
+  uploads:
+    type: repo
+    path: public/uploads
+    publicUrl: /uploads
+stock:
+  providers: [pexels, pexels, flickr, 7]
+  licenses: [cc0, cc0, cc-by]
+  provider: pexels

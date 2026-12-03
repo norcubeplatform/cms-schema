@@ -26,6 +26,11 @@ const (
 	// (an image object: a group or list item holding an image and its
 	// text). It may appear once per such list.
 	RoleAlt = "alt"
+	// RoleCredit is the credit line of the one image in the same fields
+	// list: where a stock photo's credit is written when the image does
+	// not name the field itself (`credit:`). It may appear once per such
+	// list.
+	RoleCredit = "credit"
 	// RoleNone says the field has no role and is never guessed to have
 	// one: how a person records that a guess from its name was wrong.
 	RoleNone = "none"
@@ -47,6 +52,7 @@ var roleTypes = map[string][]string{
 	RoleCanonical:      {TypeLink, TypeText},
 	RoleDraft:          {TypeBoolean, TypeSelect},
 	RoleAlt:            {TypeText, TypeParagraph},
+	RoleCredit:         {TypeText, TypeParagraph, TypeRichText},
 }
 
 // PageRoles lists the roles a collection has at most one field for, in
@@ -54,9 +60,9 @@ var roleTypes = map[string][]string{
 // canonical, draft.
 func PageRoles() []string { return append([]string(nil), pageRoles...) }
 
-// Roles lists every role, page roles first, then alt. RoleNone is not
-// a role; RoleValues adds it.
-func Roles() []string { return append(PageRoles(), RoleAlt) }
+// Roles lists every role, page roles first, then alt and credit.
+// RoleNone is not a role; RoleValues adds it.
+func Roles() []string { return append(PageRoles(), RoleAlt, RoleCredit) }
 
 // RoleValues lists every value `role:` takes: the roles, then none.
 func RoleValues() []string { return append(Roles(), RoleNone) }
@@ -65,7 +71,7 @@ func RoleValues() []string { return append(Roles(), RoleNone) }
 func KnownRole(r string) bool { _, ok := roleTypes[r]; return ok || r == RoleNone }
 
 // IsPageRole reports whether r is a role a page has at most one of.
-func IsPageRole(r string) bool { _, ok := roleTypes[r]; return ok && r != RoleAlt }
+func IsPageRole(r string) bool { _, ok := roleTypes[r]; return ok && r != RoleAlt && r != RoleCredit }
 
 // RoleTypes lists the canonical field types that can hold the role.
 func RoleTypes(r string) []string { return append([]string(nil), roleTypes[r]...) }

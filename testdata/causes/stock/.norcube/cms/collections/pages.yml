@@ -1,0 +1,70 @@
+label: Pages
+path: src/content/pages
+fields:
+  - key: title
+    type: text
+    label: Title
+  - key: hero
+    type: group
+    label: Hero
+    fields:
+      - key: image
+        type: image
+        label: Hero image
+        stock: true
+        credit: credit
+      - key: credit
+        type: text
+        label: Photo credit
+  - key: team
+    type: group
+    label: Team
+    fields:
+      - key: photo
+        type: image
+        label: Team photo
+        stock: maybe
+        credit: photo
+      - key: note
+        type: text
+        label: Note
+        stock: false
+        credit: photo
+  - key: gallery
+    type: group
+    label: Gallery
+    fields:
+      - key: first
+        type: image
+        label: First
+        credit: count
+      - key: second
+        type: image
+        label: Second
+        credit: ghost
+      - key: count
+        type: number
+        label: Count
+      - key: line
+        type: text
+        label: Line
+        role: credit
+  - key: banner
+    type: group
+    label: Banner
+    fields:
+      - key: picture
+        type: image
+        label: Picture
+        credit: by
+      - key: by
+        type: text
+        label: By
+      - key: caption
+        type: paragraph
+        label: Caption
+        role: credit
+      - key: source
+        type: richtext
+        label: Source
+        role: credit

@@ -264,10 +264,10 @@ func TestRoleSet(t *testing.T) {
 	if got := PageRoles(); len(got) != 6 || got[0] != RoleSEOTitle || got[4] != RoleCanonical || got[5] != RoleDraft {
 		t.Fatalf("page roles: %v", got)
 	}
-	if !KnownRole(RoleAlt) || IsPageRole(RoleAlt) || KnownRole("seo.title") || len(Roles()) != 7 {
+	if !KnownRole(RoleAlt) || IsPageRole(RoleAlt) || !KnownRole(RoleCredit) || IsPageRole(RoleCredit) || KnownRole("seo.title") || len(Roles()) != 8 {
 		t.Fatal("role set")
 	}
-	if !KnownRole(RoleNone) || IsPageRole(RoleNone) || !RoleAccepts(RoleNone, TypeArray) || RoleAllowsWhenEmpty(RoleNone) || len(RoleValues()) != 8 || RoleValues()[7] != RoleNone {
+	if !KnownRole(RoleNone) || IsPageRole(RoleNone) || !RoleAccepts(RoleNone, TypeArray) || RoleAllowsWhenEmpty(RoleNone) || len(RoleValues()) != 9 || RoleValues()[8] != RoleNone {
 		t.Fatal("role none")
 	}
 	if !RoleAccepts(RoleShareImage, TypeImage) || RoleAccepts(RoleShareImage, TypeText) || !RoleAccepts(RoleCanonical, TypeURL) || RoleAccepts(RoleNoindex, TypeMultiChoice) || !RoleAccepts(RoleDraft, TypeSelect) {

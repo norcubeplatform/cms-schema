@@ -251,7 +251,7 @@
             "value": "bogus"
           },
           "message": "field \"Odd\" has role bogus, which is not a role",
-          "hint": "Roles: seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, or none (no role, never guessed)."
+          "hint": "Roles: seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, credit, or none (no role, never guessed)."
         },
         {
           "file": ".norcube/cms/collections/pages.yml",

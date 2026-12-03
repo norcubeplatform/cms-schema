@@ -16,8 +16,10 @@ const (
 	re2Hint            = "The editor runs patterns in JavaScript, which accepts this; this check uses Go's RE2 and cannot evaluate lookarounds or backreferences, so content checks skip this pattern."
 	translationsForms  = "Use `by: path` (the same path under each locale folder) or `by: field:<key>` (pages with the same value of that field)."
 	translationLocales = "List the languages this collection's pages are expected in, each one of preview.locales, or leave `locales` out to expect all of them."
-	rolesHint          = "Roles: seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, or none (no role, never guessed)."
+	rolesHint          = "Roles: seoTitle, seoDescription, shareImage, noindex, canonical, draft, alt, credit, or none (no role, never guessed)."
 	whenEmptyHint      = "whenEmpty is generated (the site makes the value per page in code, such as a share card rendered at build time) or siteDefault (the site falls back to one site-wide value)."
+	stockHint          = "`stock: { providers: [pexels, pixabay] }` in config.yml lists the stock photo providers editors may use, in the picker's order: pexels, pixabay, unsplash, openverse, wikimedia. `licenses: [cc0, pdm]` narrows the photos to those licences: pexels, pixabay, unsplash, cc0, pdm."
+	creditHint         = "`credit:` on an image names the field next to it, in the same fields list, that a stock photo's credit is written into (a text, paragraph or rich text field); or give that field `role: credit` when its list holds one image."
 	altHint            = "`alt:` names the field next to the image, in the same fields list, that holds its alt text (a text or paragraph field, or a localized group of them), or composes it: `alt: { from: [title, technique], separator: \" – \" }`."
 	localizedHint      = "A localized group has one field per language of preview.locales, keyed by the language (cs, en, …), all text, paragraph or rich text of one type; `fallback: <language>` names the language an empty one shows."
 	templateHint       = "titleTemplate is the page title as the site composes it: `{value}` (this field) with literal text, `{field:<key>}` (another field of the page), `{field:<key>|label}` (a select's option label) and `{{variable}}` (a site variable), such as `{value} – {{site_name}}`."
@@ -497,6 +499,49 @@ var schemaCauses = append(append([]CauseSpec{
 		func(x in) string {
 			return "image " + q(x.Field) + " takes its alt text from " + q(x.Key) + ", but no field in the same list has that key"
 		}, text(altHint)),
+	spec(RuleSchemaInvalidStock, CauseStockNotMapping, err, "value", "",
+		func(x in) string { return "stock is " + x.Value + "; it is a mapping of providers and licenses" }, text(stockHint)),
+	spec(RuleSchemaInvalidStock, CauseStockNotList, err, "key value", "",
+		func(x in) string { return "stock." + x.Key + " is " + x.Value + "; it is a list" }, text(stockHint)),
+	spec(RuleSchemaInvalidStock, CauseStockKeyUnknown, err, "key", "",
+		func(x in) string { return "stock has " + x.Key + ", which it does not read" }, text(stockHint)),
+	spec(RuleSchemaInvalidStock, CauseStockUnknownProvider, err, "value allowed", "",
+		func(x in) string { return "stock.providers names " + x.Value + ", which is not a stock photo provider" },
+		func(x in) string { return "Providers: " + comma(x.Allowed) + "." }),
+	spec(RuleSchemaInvalidStock, CauseStockDuplicateProvider, err, "value", "",
+		func(x in) string { return "stock.providers lists " + x.Value + " twice" }, text("Name each provider once.")),
+	spec(RuleSchemaInvalidStock, CauseStockInvalidLicense, err, "value allowed", "",
+		func(x in) string { return "stock.licenses names " + x.Value + ", which is not a licence" },
+		func(x in) string { return "Licences: " + comma(x.Allowed) + "." }),
+	spec(RuleSchemaInvalidStock, CauseStockDuplicateLicense, err, "value", "",
+		func(x in) string { return "stock.licenses lists " + x.Value + " twice" }, text("Name each licence once.")),
+	spec(RuleSchemaInvalidStock, CauseStockNotBoolean, err, "field value", "",
+		func(x in) string { return "image " + q(x.Field) + " has stock " + x.Value + "; it is true or false" },
+		text("`stock: false` keeps the field from offering stock photos; leave it out to offer the site's providers.")),
+	spec(RuleSchemaInvalidStock, CauseStockNotOnImage, err, "field type", "",
+		func(x in) string {
+			return "field " + q(x.Field) + " has stock, which only an image field reads (it is a " + x.Type + " field)"
+		}, text("Remove `stock:` from the field.")),
+	spec(RuleSchemaInvalidStock, CauseCreditNotOnImage, err, "field type", "",
+		func(x in) string {
+			return "field " + q(x.Field) + " has credit, which only an image field reads (it is a " + x.Type + " field)"
+		}, text(creditHint)),
+	spec(RuleSchemaInvalidStock, CauseInvalidCredit, err, "field value", "",
+		func(x in) string {
+			return "image " + q(x.Field) + " writes its photo credit to " + or(x.Value, `""`) + ", which is not a text, paragraph or rich text field beside it"
+		}, text(creditHint)),
+	spec(RuleSchemaInvalidStock, CauseCreditRoleTwice, err, "field other", "",
+		func(x in) string {
+			return "field " + q(x.Field) + " has role credit, which " + x.Other + " already declares in the same list"
+		}, text("A fields list holds one photo credit: keep the role on one field.")),
+	spec(RuleSchemaInvalidStock, CauseCreditRoleImages, err, "field count", "",
+		func(x in) string {
+			return "field " + q(x.Field) + " has role credit, but its fields list holds " + integer(x.Count) + " images; it needs exactly one"
+		}, text("With several images, name the credit field on each image with `credit:` instead.")),
+	spec(RuleSchemaInvalidStock, CauseCreditRoleAndCreditKnob, err, "field key other", "",
+		func(x in) string {
+			return "field " + q(x.Field) + " has role credit, but image " + q(x.Key) + " writes its credit to " + q(x.Other)
+		}, text("Keep one of the two declarations.")),
 	spec(RuleSchemaInvalidWhenEmpty, CauseUnknownValue, err, "field value", "",
 		func(x in) string {
 			return "field " + q(x.Field) + " has whenEmpty " + x.Value + ", which is not a value it takes"

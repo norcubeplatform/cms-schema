@@ -1,0 +1,11 @@
+label: Notes
+path: src/content/notes
+fields:
+  - key: title
+    type: text
+    label: Title
+  - key: icon
+    type: image
+    label: Icon
+    stock: false
+    credit: ''

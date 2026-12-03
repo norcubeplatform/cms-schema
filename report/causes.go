@@ -143,6 +143,22 @@ const (
 	CauseWhenTwice     Cause = "when_twice"
 	CauseWhenNotOption Cause = "when_not_option"
 
+	// schema.invalid_stock.
+	CauseStockNotMapping         Cause = "stock_not_mapping"
+	CauseStockNotList            Cause = "stock_not_list"
+	CauseStockKeyUnknown         Cause = "stock_key_unknown"
+	CauseStockUnknownProvider    Cause = "unknown_provider"
+	CauseStockDuplicateProvider  Cause = "duplicate_provider"
+	CauseStockInvalidLicense     Cause = "invalid_license"
+	CauseStockDuplicateLicense   Cause = "duplicate_license"
+	CauseStockNotBoolean         Cause = "not_boolean"
+	CauseStockNotOnImage         Cause = "stock_not_on_image"
+	CauseCreditNotOnImage        Cause = "credit_not_on_image"
+	CauseInvalidCredit           Cause = "invalid_credit"
+	CauseCreditRoleTwice         Cause = "credit_role_twice"
+	CauseCreditRoleImages        Cause = "credit_role_images"
+	CauseCreditRoleAndCreditKnob Cause = "credit_role_and_knob"
+
 	// schema.invalid_quality.
 	CauseNotMapping           Cause = "not_mapping"
 	CauseLimitsNotInSite      Cause = "limits_not_in_site"

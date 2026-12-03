@@ -301,6 +301,11 @@ type Field struct {
 	AltFrom      []string
 	AltSeparator string
 	Decorative   bool
+	// image: Stock is the `stock` knob, nil when the field does not say
+	// (it then offers the site's stock providers); Credit names the
+	// sibling field a stock photo's credit is written into (`credit:`).
+	Stock  *bool
+	Credit string
 
 	// reference
 	Collection string
@@ -544,6 +549,9 @@ type Config struct {
 	Variables  Variables
 	// Quality is the site's `quality` block.
 	Quality Quality
+	// Stock is the site's `stock` block: the stock photo providers its
+	// editors may use.
+	Stock Stock
 	// Collections keyed by name; CollectionKeys keeps the declared order.
 	Collections    map[string]Collection
 	CollectionKeys []string

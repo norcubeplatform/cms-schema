@@ -71,6 +71,9 @@ func checkSchema(doc *load.Document, exists func(path string) bool) []report.Fin
 	for _, problem := range qualityProblems(cfg.Raw, true) {
 		f(configFile, "quality", report.RuleSchemaInvalidQuality, problem.Cause, problem.Params)
 	}
+	for _, problem := range stockProblems(cfg.Raw) {
+		f(configFile, problem.path, report.RuleSchemaInvalidStock, problem.Cause, problem.Params)
+	}
 
 	// Collections.
 	byPath := map[string][]string{}
@@ -218,10 +221,15 @@ func checkField(cfg *schema.Config, file, p string, fd schema.Field, scope schem
 			if k == "alt" || k == "decorative" {
 				cause = report.CauseAltKnobNotOnImage
 			}
+			if k == schema.KnobStock || k == schema.KnobCredit {
+				// schema.invalid_stock says it, below.
+				continue
+			}
 			f(file, p, report.RuleSchemaUnknownKnob, cause, &report.Params{Field: label, Key: k, Type: fd.Type})
 		}
 	}
 	t := schema.Canonical(fd.Type)
+	checkStockKnobs(file, p, label, fd, f)
 
 	// `translatable: true` on a value that is never translated. Saying
 	// false there is harmless and is left alone.

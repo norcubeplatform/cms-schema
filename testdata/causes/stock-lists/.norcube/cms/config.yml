@@ -1,0 +1,4 @@
+pagesDir: src/content/pages
+stock:
+  providers: pexels
+  licenses: cc0

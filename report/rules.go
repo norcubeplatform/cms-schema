@@ -124,6 +124,12 @@ const (
 	// `decorative` is not a boolean, or `role: alt` cannot tell which of
 	// several images it describes.
 	RuleSchemaInvalidAlt Rule = "schema.invalid_alt"
+	// RuleSchemaInvalidStock: the site's `stock` block names a provider or
+	// licence this module does not know, or one twice, or is not a
+	// mapping of lists; an image's `stock` is not a boolean; `stock` or
+	// `credit` sits on a field that is not an image; or an image's credit
+	// field is not a text field beside it (`credit:`, `role: credit`).
+	RuleSchemaInvalidStock Rule = "schema.invalid_stock"
 	// RuleSchemaInvalidWhenEmpty: a field's `whenEmpty` is not generated
 	// or siteDefault, sits on a field without a role, or on a role whose
 	// empty value a site does not fill in code (only seoTitle,
@@ -335,7 +341,7 @@ func Rules() []Rule {
 		RuleSchemaUnknownPreviewToken, RuleSchemaInvalidLocaleFrom, RuleSchemaInvalidTranslations,
 		RuleSchemaTranslatableIgnored, RuleSchemaInvalidTranslationLocales,
 		RuleSchemaUnknownRole, RuleSchemaDuplicateRole, RuleSchemaRoleTypeMismatch,
-		RuleSchemaMisplacedRole, RuleSchemaInvalidAlt, RuleSchemaInvalidWhenEmpty,
+		RuleSchemaMisplacedRole, RuleSchemaInvalidAlt, RuleSchemaInvalidStock, RuleSchemaInvalidWhenEmpty,
 		RuleSchemaInvalidLocalized, RuleSchemaInvalidTitleTemplate, RuleSchemaInvalidRoleValues, RuleSchemaInvalidExcerpt,
 		RuleSchemaInvalidQuality,
 		RuleSchemaDefaultLocaleNotDeclared, RuleSchemaUnknownRedirectsFormat,

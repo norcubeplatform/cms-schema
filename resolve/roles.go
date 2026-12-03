@@ -72,6 +72,16 @@ type ImageAlt struct {
 	// (`alt:`, `role: alt`, `decorative: true`), false for a guess or
 	// for no alt at all.
 	Declared bool
+	// Credit is the place of the field a stock photo's credit is written
+	// into (`credit:`, or a sibling with `role: credit`), in the same
+	// notation; empty when the image names none.
+	Credit string `json:"credit,omitempty"`
+	// CreditFormat is the credit field's canonical type: text, paragraph
+	// or richtext (whose `format` says markdown or HTML).
+	CreditFormat string `json:"creditFormat,omitempty"`
+	// NoStock is true when the image says `stock: false`: it never offers
+	// stock photos, whatever the site allows.
+	NoStock bool `json:"noStock,omitempty"`
 }
 
 // Roles are the roles of one collection.
@@ -304,6 +314,11 @@ func collectImages(cfg *schema.Config, fields []schema.Field, base string, depth
 			case len(src.Keys) == 1:
 				img.Alt = schema.JoinPath(base, src.Keys[0])
 			}
+			if credit, ok := CreditOf(fields, fd); ok {
+				img.Credit = schema.JoinPath(base, credit.Key)
+				img.CreditFormat = credit.CreditFormat()
+			}
+			img.NoStock = fd.StockOff()
 			out.Images = append(out.Images, img)
 		case schema.IsGroup(fd.Type) && !fd.IsLocalized():
 			collectImages(cfg, fd.Fields, p, depth+1, out)
@@ -331,8 +346,8 @@ func collectImages(cfg *schema.Config, fields []schema.Field, base string, depth
 						return
 					}
 					// An image alone in a list has no sibling to take
-					// alt text from.
-					out.Images = append(out.Images, ImageAlt{Image: ip, Label: fd.Label, Decorative: e.Field.Decorative, Declared: e.Field.Decorative})
+					// alt text or a credit from.
+					out.Images = append(out.Images, ImageAlt{Image: ip, Label: fd.Label, Decorative: e.Field.Decorative, Declared: e.Field.Decorative, NoStock: e.Field.StockOff()})
 				}
 			}
 		}
@@ -340,6 +355,49 @@ func collectImages(cfg *schema.Config, fields []schema.Field, base string, depth
 			return
 		}
 	}
+}
+
+// CreditOf is the sibling a stock photo's credit is written into: the
+// field the image names (`credit:`), else, when the list holds this one
+// image, the field with `role: credit`. Only a text, paragraph or rich
+// text field (not a localized group) holds a credit; a declaration that
+// names anything else names none (schema.invalid_stock reports it).
+func CreditOf(siblings []schema.Field, image schema.Field) (schema.Field, bool) {
+	holds := func(s schema.Field) bool {
+		return s.Key != "" && s.Key != image.Key && schema.HoldsCredit(s.Type) && !schema.IsGroup(s.Type)
+	}
+	if image.Credit != "" {
+		for _, s := range siblings {
+			if s.Key == image.Credit && holds(s) {
+				return s, true
+			}
+		}
+		return schema.Field{}, false
+	}
+	images := 0
+	for _, s := range siblings {
+		if schema.Canonical(s.Type) == schema.TypeImage && s.Key != "" {
+			images++
+		}
+	}
+	if images != 1 {
+		return schema.Field{}, false
+	}
+	var found *schema.Field
+	for i, s := range siblings {
+		if s.Role != schema.RoleCredit || !holds(s) {
+			continue
+		}
+		if found != nil {
+			// Two say they are the credit: neither is taken.
+			return schema.Field{}, false
+		}
+		found = &siblings[i]
+	}
+	if found == nil {
+		return schema.Field{}, false
+	}
+	return *found, true
 }
 
 // AltSource is where an image's alt text comes from.

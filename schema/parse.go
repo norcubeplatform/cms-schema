@@ -38,6 +38,7 @@ func Parse(doc map[string]any) (*Config, error) {
 	c.InputsFromGlob = stringList(doc["inputsFromGlob"])
 	c.KnownPaths = trimmedStrings(doc["knownPaths"])
 	c.Quality = parseQuality(doc["quality"])
+	c.Stock = parseStock(doc[StockKey])
 
 	if p, ok := doc["preview"].(map[string]any); ok {
 		c.Preview = PreviewSite{
@@ -202,7 +203,7 @@ var typeKnobs = map[string][]string{
 	TypeRange:       {"min", "max", "step"},
 	TypeMultiChoice: {"options", "min", "max", "widget"},
 	TypeLink:        {"variables", "regex", "regexMessage", "minLength", "minLengthMessage", "maxLength", "maxLengthMessage"},
-	TypeImage:       {"accept", "maxSize", "storage", "dir", "lockDir", "alt", "decorative"},
+	TypeImage:       {"accept", "maxSize", "storage", "dir", "lockDir", "alt", "decorative", KnobStock, KnobCredit},
 	TypeFile:        {"accept", "maxSize", "storage", "dir", "lockDir"},
 	TypeReference:   {"collection", "by", "multiple"},
 	TypeSelect:      {"options", "widget", "searchable", "searchPlaceholder"},
@@ -324,6 +325,8 @@ func ParseField(m map[string]any) Field {
 			}
 		}
 		f.Decorative = boolOf(m["decorative"])
+		f.Stock = boolPtr(m[KnobStock])
+		f.Credit = creditOf(m)
 	}
 	if IsGroup(f.Type) {
 		f.Localized = boolOf(m[KnobLocalized])

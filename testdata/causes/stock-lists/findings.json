@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "name": "full",
+      "findings": [
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.licenses",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "stock_not_list",
+          "params": {
+            "key": "licenses",
+            "value": "cc0"
+          },
+          "message": "stock.licenses is cc0; it is a list",
+          "hint": "`stock: { providers: [pexels, pixabay] }` in config.yml lists the stock photo providers editors may use, in the picker's order: pexels, pixabay, unsplash, openverse, wikimedia. `licenses: [cc0, pdm]` narrows the photos to those licences: pexels, pixabay, unsplash, cc0, pdm."
+        },
+        {
+          "file": ".norcube/cms/config.yml",
+          "path": "stock.providers",
+          "severity": "error",
+          "rule": "schema.invalid_stock",
+          "cause": "stock_not_list",
+          "params": {
+            "key": "providers",
+            "value": "pexels"
+          },
+          "message": "stock.providers is pexels; it is a list",
+          "hint": "`stock: { providers: [pexels, pixabay] }` in config.yml lists the stock photo providers editors may use, in the picker's order: pexels, pixabay, unsplash, openverse, wikimedia. `licenses: [cc0, pdm]` narrows the photos to those licences: pexels, pixabay, unsplash, cc0, pdm."
+        }
+      ]
+    }
+  ]
+}

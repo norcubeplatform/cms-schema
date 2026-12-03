@@ -74,18 +74,24 @@ func (rc *roleCheck) list(base string, fields []schema.Field, inList bool, depth
 			images = append(images, fd)
 		}
 	}
-	altRole := ""
+	altRole, creditRole := "", ""
 	for i, fd := range fields {
 		p := base + "[" + strconvI(i) + "]"
 		if fd.Key != "" {
 			p = joinPath(base, fd.Key)
 		}
-		rc.field(p, fd, fields, images, inList, &altRole, depth)
+		rc.field(p, fd, fields, images, inList, listRoles{alt: &altRole, credit: &creditRole}, depth)
 	}
 }
 
+// listRoles are the paths of the fields of one fields list that declared
+// a role the list has at most one of, empty until one does.
+type listRoles struct {
+	alt, credit *string
+}
+
 // field checks one field at path p, given the list it sits in.
-func (rc *roleCheck) field(p string, fd schema.Field, siblings, images []schema.Field, inList bool, altRole *string, depth int) {
+func (rc *roleCheck) field(p string, fd schema.Field, siblings, images []schema.Field, inList bool, roles listRoles, depth int) {
 	if _, unresolved := fd.Raw[schema.RefKey]; unresolved {
 		return
 	}
@@ -94,7 +100,7 @@ func (rc *roleCheck) field(p string, fd schema.Field, siblings, images []schema.
 		label = fd.Key
 	}
 	if raw, has := fd.Raw["role"]; has {
-		rc.role(p, label, fd, raw, images, inList, altRole)
+		rc.role(p, label, fd, raw, images, inList, roles)
 	}
 	if raw, has := fd.Raw["whenEmpty"]; has {
 		rc.whenEmpty(p, label, fd, raw)
@@ -108,11 +114,12 @@ func (rc *roleCheck) field(p string, fd schema.Field, siblings, images []schema.
 	}
 	if schema.Canonical(fd.Type) == schema.TypeImage {
 		rc.alt(p, label, fd, siblings)
+		rc.credit(p, label, fd, siblings)
 	}
 	rc.nested(p, fd, inList, depth)
 }
 
-func (rc *roleCheck) role(p, label string, fd schema.Field, raw any, images []schema.Field, inList bool, altRole *string) {
+func (rc *roleCheck) role(p, label string, fd schema.Field, raw any, images []schema.Field, inList bool, roles listRoles) {
 	role, ok := raw.(string)
 	role = strings.TrimSpace(role)
 	switch {
@@ -124,6 +131,10 @@ func (rc *roleCheck) role(p, label string, fd schema.Field, raw any, images []sc
 		return
 	case schema.IsGroup(fd.Type) && !fd.IsLocalized():
 		rc.f(rc.file, p, report.RuleSchemaRoleTypeMismatch, report.CauseGroupNotLocalized, &report.Params{Field: label, Role: role})
+		return
+	case role == schema.RoleCredit && fd.IsLocalized():
+		// A credit is one line written once, not one per language.
+		rc.f(rc.file, p, report.RuleSchemaRoleTypeMismatch, report.CauseLocalizedTypeCannotHold, &report.Params{Field: label, Role: role, Type: fd.ValueType(), Allowed: schema.RoleTypes(role)})
 		return
 	case !schema.RoleAccepts(role, fd.ValueType()):
 		if fd.IsLocalized() {
@@ -145,6 +156,11 @@ func (rc *roleCheck) role(p, label string, fd schema.Field, raw any, images []sc
 		rc.seen[role] = p
 		return
 	}
+	if role == schema.RoleCredit {
+		rc.creditRole(p, label, fd, images, roles.credit)
+		return
+	}
+	altRole := roles.alt
 	// role: alt describes the one image of its fields list.
 	switch {
 	case *altRole != "":
@@ -495,8 +511,8 @@ func (rc *roleCheck) nested(p string, fd schema.Field, inList bool, depth int) {
 				if schema.Canonical(e.Field.Type) == schema.TypeImage {
 					images = alone
 				}
-				altRole := ""
-				rc.field(itemPath, e.Field, alone, images, true, &altRole, depth+1)
+				altRole, creditRole := "", ""
+				rc.field(itemPath, e.Field, alone, images, true, listRoles{alt: &altRole, credit: &creditRole}, depth+1)
 			}
 		}
 	}
